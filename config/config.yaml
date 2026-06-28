@@ -1,7 +1,7 @@
-# Scale-profile configuration
+# Spark Issues Series — scale-profile configuration
 #
-# Pick a profile with: make setup PROFILE=small | default | large
-#   (or at runtime: SPARK_ISSUES_PROFILE=small python <issue-module>/run.py)
+# Pick a profile via the SPARK_ISSUES_PROFILE env var, e.g.:
+#   docker run --rm -e SPARK_ISSUES_PROFILE=small spark-optimization
 #
 # "default" matches the row counts described in DESIGN.md for a 16GB laptop.
 # "small" is for 8GB machines (see DESIGN.md hardware minimums) — same methodology,
@@ -11,6 +11,16 @@
 # Single seed reused everywhere (numpy, Faker, Spark sampling) — see DESIGN.md.
 # Stored here, not inline in code, so changing it once changes it everywhere.
 seed: 42
+
+# Explicit, readable skew dial (see DESIGN.md) — NOT an opaque statistical draw.
+# "top_n_skewed_skus get skew_fraction of orders" mirrors the cricket-match framing:
+# 15-20 SKUs accounting for ~60% of city-wide orders for a couple of hours.
+# Same logical shape regardless of scale profile, so this lives at the top level,
+# not nested per-profile.
+skew:
+  top_n_skewed_skus: 18
+  skew_fraction: 0.6
+  duplicate_rate: 0.03   # fraction of orders duplicated — checkout-retry storms
 
 profiles:
   small:

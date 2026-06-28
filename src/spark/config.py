@@ -1,5 +1,5 @@
 """
-Scale-profile + seed configuration.
+Scale-profile + seed configuration loader for the Spark Issues series.
 
 DESIGN.md requires the seed to be stored in config, not inline, and a
 config.yaml with scale profiles so readers with less RAM can reproduce the
@@ -14,6 +14,7 @@ Usage:
     cfg.seed                  -> int
     cfg.spark.driver_memory   -> str
     cfg.data.orders_per_day   -> int
+    cfg.skew.skew_fraction    -> float
 """
 from __future__ import annotations
 
@@ -37,6 +38,13 @@ class SparkProfile:
 
 
 @dataclass(frozen=True)
+class SkewProfile:
+    top_n_skewed_skus: int
+    skew_fraction: float
+    duplicate_rate: float
+
+
+@dataclass(frozen=True)
 class DataProfile:
     orders_per_day: int
     dark_store_count: int
@@ -52,6 +60,7 @@ class Config:
     seed: int
     spark: SparkProfile
     data: DataProfile
+    skew: SkewProfile
 
 
 def load_config(
@@ -83,4 +92,5 @@ def load_config(
         seed=raw["seed"],
         spark=SparkProfile(**profile_raw["spark"]),
         data=DataProfile(**profile_raw["data"]),
+        skew=SkewProfile(**raw["skew"]),
     )

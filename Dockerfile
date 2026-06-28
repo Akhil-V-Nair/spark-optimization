@@ -7,10 +7,16 @@
 FROM python:3.12-slim
 
 # Spark needs a JVM under the hood — PySpark talks to it via py4j.
-# Debian Bookworm (this image's base) ships OpenJDK 17 in its main repos,
-# matching the JDK 17 default DESIGN.md calls for.
+# This base image's Debian release (check with `cat /etc/os-release` inside a
+# build) determines what's installable here. As of this writing it resolves
+# to Trixie (Debian 13), which dropped openjdk-17-jdk from its repos entirely
+# (only 21 and 25 are available) — so this uses 21, already verified
+# elsewhere in this project to work fine with Spark 4.x and documented in the
+# README as a supported alternative to the JDK 17 default DESIGN.md calls for.
+# If the base image moves to a Debian release that ships openjdk-17 again,
+# switching this back is a one-line change.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends openjdk-17-jdk-headless && \
+    apt-get install -y --no-install-recommends openjdk-21-jdk-headless && \
     rm -rf /var/lib/apt/lists/*
 
 # Debian's java-alternatives system maintains this symlink to whichever JVM
