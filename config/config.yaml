@@ -1,0 +1,53 @@
+# Spark Issues Series — scale-profile configuration
+#
+# Pick a profile with: make setup PROFILE=small | default | large
+#   (or at runtime: SPARK_ISSUES_PROFILE=small python <issue-module>/run.py)
+#
+# "default" matches the row counts described in DESIGN.md for a 16GB laptop.
+# "small" is for 8GB machines (see DESIGN.md hardware minimums) — same methodology,
+# fewer rows, so the skew *shape* still demonstrates even if absolute numbers shrink.
+# "large" exists to amplify skew effects further once the format is validated.
+
+# Single seed reused everywhere (numpy, Faker, Spark sampling) — see DESIGN.md.
+# Stored here, not inline in code, so changing it once changes it everywhere.
+seed: 42
+
+profiles:
+  small:
+    description: "8GB RAM laptops. Reduced row counts, conservative Spark memory."
+    spark:
+      driver_memory: "4g"
+      executor_memory: "2g"
+      shuffle_partitions: 8
+    data:
+      orders_per_day: 200000
+      dark_store_count: 100
+      sku_count: 1000
+      customer_count: 300000
+      rider_count: 3000
+
+  default:
+    description: "16GB RAM laptops (default). Matches the scenario sizes in DESIGN.md."
+    spark:
+      driver_memory: "8g"
+      executor_memory: "4g"
+      shuffle_partitions: 32
+    data:
+      orders_per_day: 2000000
+      dark_store_count: 500
+      sku_count: 3000
+      customer_count: 3000000
+      rider_count: 15000
+
+  large:
+    description: "32GB+ RAM. Stress profile for amplifying skew effects further."
+    spark:
+      driver_memory: "16g"
+      executor_memory: "8g"
+      shuffle_partitions: 64
+    data:
+      orders_per_day: 8000000
+      dark_store_count: 500
+      sku_count: 3000
+      customer_count: 6000000
+      rider_count: 15000
