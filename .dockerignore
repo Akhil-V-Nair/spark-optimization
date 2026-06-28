@@ -1,0 +1,11 @@
+# Keep the Docker build context small and avoid baking host-only junk into the image.
+.git/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/generated/
+data/*.db
+data/*.sqlite
+spark-warehouse/
+derby.log
