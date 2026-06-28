@@ -1,0 +1,10 @@
+# Verified current as of June 2026 — see README "Versions" section for why these.
+pyspark==4.1.2
+pandas==2.2.3
+numpy==2.1.3
+pyarrow==17.0.0
+faker==40.13.0
+pyyaml==6.0.2
+
+# dev / test
+pytest==8.3.3

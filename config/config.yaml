@@ -1,4 +1,4 @@
-# Spark Issues Series — scale-profile configuration
+# Scale-profile configuration
 #
 # Pick a profile with: make setup PROFILE=small | default | large
 #   (or at runtime: SPARK_ISSUES_PROFILE=small python <issue-module>/run.py)

@@ -1,0 +1,21 @@
+# Virtual env / Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Spark runtime artifacts
+spark-warehouse/
+derby.log
+*.crc
+_SUCCESS
+
+# Generated data + DB volumes (see DESIGN.md — regenerate via the generator/Makefile,
+# don't commit). Metrics CSVs and plots are NOT ignored — they're the evidence.
+data/generated/
+data/*.db
+data/*.sqlite
+*.db
+*.sqlite
+
+.DS_Store

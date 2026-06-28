@@ -4,21 +4,44 @@ Recreate real, documented Apache Spark issues with runnable code, explain the
 mechanism (anchored to official Apache docs), fix it, and measure the fix with
 real captured metrics — framed through a quick-commerce business scenario.
 
+Full design rationale, scope, confidence labels, and what changed during
+planning: see **[DESIGN.md](./DESIGN.md)**. Read that first if you're picking
+this up cold — this README is just the "how do I run it" layer.
+
+## Status
+
+This repo is being built incrementally. Current state:
+
+- [x] **Scaffold** (this commit): repo structure, pinned deps, scale
+      profiles, seeded randomness, one-command setup.
+- [ ] Data generator
+- [ ] Metrics harness
+- [ ] First issue module (data skew)
+- [ ] Remaining issue modules
+- [ ] Visuals & write-up
+
+Nothing under `data_generator/` or `metrics/` is implemented yet — those
+directories currently hold placeholder READMEs describing what lands there
+next, so the intent is documented before the code is. Issue modules (data
+skew, join fan-out, predicate pushdown, etc.) will each get their own
+top-level folder, named directly for what it is — there's no shared parent
+directory grouping them.
 
 ## Requirements
 
-- **JDK 17 or 21** — Spark 4.x defaults to JDK 17 (DESIGN.md §7); JDK 21 also works
+- **JDK 17 or 21** — Spark 4.x defaults to JDK 17 (see DESIGN.md); JDK 21 also works
   and is what this scaffold was verified against. Check with `java -version`.
-
+  - macOS: `brew install openjdk@17`
+  - Ubuntu/Debian: `sudo apt-get install openjdk-17-jdk-headless`
 - **Python 3.10–3.13** (PySpark 4.1.2's supported range)
 - ~2GB free disk for the venv + pinned packages
 
-### Hardware minimums (DESIGN.md §7)
+### Hardware minimums (see DESIGN.md)
 
 | Profile | RAM | What it's for |
 |---|---|---|
 | `small` | 8GB | Workable — same methodology, fewer rows |
-| `default` | 16GB | Comfortable — matches the row counts in DESIGN.md §1b |
+| `default` | 16GB | Comfortable — matches the row counts in DESIGN.md |
 | `large` | 32GB+ | Stress profile, amplifies skew effects further |
 
 Pick a profile with `PROFILE=small make setup` or at runtime via
@@ -30,7 +53,7 @@ Pick a profile with `PROFILE=small make setup` or at runtime via
 git clone https://github.com/Akhil-V-Nair/spark-optimization.git
 cd spark-optimizations
 make setup          # creates .venv, installs pinned deps from requirements.txt
-make test           # runs the Phase 0 scaffold sanity tests
+make test           # runs the scaffold sanity tests
 ```
 
 **Expected output for `make test`:** 6 passed (3 profile-loading tests × parametrize,
@@ -60,29 +83,3 @@ moment in time. Update the pins deliberately and re-run `make test` to confirm
 nothing broke.
 
 ## Repo structure
-
-```
-.
-├── DESIGN.md              # read this first — full rationale, scope, confidence labels
-├── config/
-│   └── config.yaml        # scale profiles (small/default/large) + the shared seed
-├── src/spark_issues/       # shared scaffold: config loader + SparkSession builder
-├── data_generator/        # Phase 1 — not built yet
-├── metrics/               # Phase 2 — not built yet
-├── episodes/              # Phase 3+ — not built yet
-├── tests/                 # Phase 0 scaffold sanity tests
-├── Makefile
-├── requirements.txt
-└── LICENSE                # MIT
-```
-
-## Reproducibility notes
-
-- Every episode will seed numpy, Faker, and Spark sampling from the single
-  `seed` value in `config/config.yaml` (DESIGN.md §7) — never hardcoded inline.
-- Generated data and DB volumes are `.gitignore`d; metrics CSVs and plots are
-  **not** — they're the evidence that the fix actually worked, and get committed.
-
-## License
-
-MIT — see [LICENSE](./LICENSE).
